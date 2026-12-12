@@ -1,6 +1,6 @@
 {
-  "_button-q5Lp92c5.js": {
-    "file": "_next/static/chunks/button-q5Lp92c5.js",
+  "_button-Dfkhrwow.js": {
+    "file": "_next/static/chunks/button-Dfkhrwow.js",
     "name": "button",
     "imports": [
       "_rolldown-runtime-C60lm6uB.js",
@@ -14,39 +14,71 @@
       "_rolldown-runtime-C60lm6uB.js"
     ]
   },
+  "_i18n-l6pMBb1x.js": {
+    "file": "_next/static/chunks/i18n-l6pMBb1x.js",
+    "name": "i18n",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "_navigation-B5tXT8tA.js": {
+    "file": "_next/static/chunks/navigation-B5tXT8tA.js",
+    "name": "navigation",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_i18n-l6pMBb1x.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
   "_rolldown-runtime-C60lm6uB.js": {
     "file": "_next/static/chunks/rolldown-runtime-C60lm6uB.js",
     "name": "rolldown-runtime"
   },
   "components/portfolio/home-page.tsx": {
-    "file": "_next/static/chunks/home-page-C2HuFGih.js",
+    "file": "_next/static/chunks/home-page-6-N1Qln7.js",
     "name": "home-page",
     "src": "components/portfolio/home-page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-C60lm6uB.js",
-      "_button-q5Lp92c5.js",
+      "_navigation-B5tXT8tA.js",
+      "_button-Dfkhrwow.js",
+      "_i18n-l6pMBb1x.js",
       "_framework-D_rUT4EX.js"
-    ],
-    "css": [
-      "_next/static/css/home-page.B3CSbEAX.css"
     ]
   },
   "components/portfolio/resume-page.tsx": {
-    "file": "_next/static/chunks/resume-page-LoojXopj.js",
+    "file": "_next/static/chunks/resume-page-D-R0VvUb.js",
     "name": "resume-page",
     "src": "components/portfolio/resume-page.tsx",
     "isDynamicEntry": true,
     "imports": [
-      "_button-q5Lp92c5.js",
+      "_button-Dfkhrwow.js",
+      "_i18n-l6pMBb1x.js",
       "_framework-D_rUT4EX.js"
     ],
     "css": [
       "_next/static/css/resume-page.DhJplXmy.css"
     ]
   },
+  "components/portfolio/skills-page.tsx": {
+    "file": "_next/static/chunks/skills-page-w0jjZ-S7.js",
+    "name": "skills-page",
+    "src": "components/portfolio/skills-page.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_navigation-B5tXT8tA.js",
+      "_i18n-l6pMBb1x.js",
+      "_framework-D_rUT4EX.js"
+    ],
+    "css": [
+      "_next/static/css/skills-page.2WIVRy94.css"
+    ]
+  },
   "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js": {
-    "file": "_next/static/chunks/app-route-prefetch-policy-BMYAaScX.js",
+    "file": "_next/static/chunks/app-route-prefetch-policy-CGz4kBMP.js",
     "name": "app-route-prefetch-policy",
     "src": "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
     "isDynamicEntry": true,
@@ -55,7 +87,7 @@
     ]
   },
   "node_modules/vinext/dist/shims/layout-segment-context.js": {
-    "file": "_next/static/chunks/layout-segment-context-BdetKneZ.js",
+    "file": "_next/static/chunks/layout-segment-context-DeS2pGbe.js",
     "name": "layout-segment-context",
     "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
     "isDynamicEntry": true,
@@ -66,7 +98,7 @@
     ]
   },
   "node_modules/vinext/dist/shims/streamed-icons.js": {
-    "file": "_next/static/chunks/streamed-icons-Cs-m6aYg.js",
+    "file": "_next/static/chunks/streamed-icons-D-TahkkG.js",
     "name": "streamed-icons",
     "src": "node_modules/vinext/dist/shims/streamed-icons.js",
     "isDynamicEntry": true,
@@ -76,7 +108,7 @@
     ]
   },
   "virtual:vinext-app-browser-entry": {
-    "file": "_next/static/chunks/index-BUT2p2lZ.js",
+    "file": "_next/static/chunks/index-JoOxdY9o.js",
     "name": "index",
     "src": "virtual:vinext-app-browser-entry",
     "isEntry": true,
@@ -90,7 +122,8 @@
       "node_modules/vinext/dist/shims/layout-segment-context.js",
       "components/portfolio/resume-page.tsx",
       "node_modules/vinext/dist/shims/streamed-icons.js",
-      "components/portfolio/home-page.tsx"
+      "components/portfolio/home-page.tsx",
+      "components/portfolio/skills-page.tsx"
     ]
   }
 }
