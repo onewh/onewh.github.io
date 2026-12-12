@@ -1,158 +1,260 @@
 'use client';
 
-import { useState } from 'react';
-import { RotateCcw, Network } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useT } from '@/lib/i18n';
+import {
+  useRef,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react';
+import {
+  ArrowUpRight,
+  RotateCcw,
+  Cpu,
+  Code2,
+  CarFront,
+  FileText,
+} from 'lucide-react';
+import { useT, type Dict } from '@/lib/i18n';
+import { Navigation, usePaths } from './navigation';
+import { drawSky } from './sky';
 import './skill-graph.css';
 
-type Group = 'core' | 'hardware' | 'auto' | 'software';
+type Skill = Dict['graph']['skills'][number];
+const groups = ['fae', 'auto', 'software'];
+const hubs = [
+  [25, 28],
+  [25, 72],
+  [74, 50],
+];
+const icons = [Cpu, CarFront, Code2];
 
-interface SkillPos {
-  id: string;
-  x: number;
-  y: number;
-  group: Group;
+function Sky({ group }: { group: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const { clientWidth: w, clientHeight: h } = canvas;
+        const context = canvas.getContext('2d');
+        if (!context || !w || !h) return;
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        context.scale(scale, scale);
+        drawSky(context, w, h, group);
+      });
+    });
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [group]);
+  return <canvas ref={ref} aria-hidden="true" className="star-field" />;
 }
 
-const positions: SkillPos[] = [
-  { id: 'wang', x: 49, y: 48, group: 'core' },
-  { id: 'fae', x: 29, y: 29, group: 'hardware' },
-  { id: 'discrete', x: 13, y: 17, group: 'hardware' },
-  { id: 'ic', x: 44, y: 12, group: 'hardware' },
-  { id: 'support', x: 14, y: 43, group: 'hardware' },
-  { id: 'auto', x: 72, y: 27, group: 'auto' },
-  { id: 'can', x: 86, y: 12, group: 'auto' },
-  { id: 'bcm', x: 87, y: 41, group: 'auto' },
-  { id: 'c', x: 64, y: 10, group: 'auto' },
-  { id: 'software', x: 48, y: 72, group: 'software' },
-  { id: 'ios', x: 22, y: 68, group: 'software' },
-  { id: 'swift', x: 13, y: 88, group: 'software' },
-  { id: 'flutter', x: 70, y: 70, group: 'software' },
-  { id: 'components', x: 45, y: 92, group: 'software' },
-  { id: 'tools', x: 84, y: 89, group: 'software' },
-];
-
-const edges = [
-  ['wang', 'fae'],
-  ['wang', 'auto'],
-  ['wang', 'software'],
-  ['fae', 'discrete'],
-  ['fae', 'ic'],
-  ['fae', 'support'],
-  ['auto', 'can'],
-  ['auto', 'bcm'],
-  ['auto', 'c'],
-  ['software', 'ios'],
-  ['ios', 'swift'],
-  ['software', 'flutter'],
-  ['software', 'components'],
-  ['flutter', 'components'],
-  ['flutter', 'tools'],
-  ['software', 'tools'],
-  ['fae', 'auto'],
-  ['ios', 'components'],
-];
-
-const byPos = new Map(positions.map((p) => [p.id, p]));
+// Keep the three branches in separate arcs. Added leaves divide the arc evenly.
+function placeNodes(skills: Skill[]) {
+  const coords = new Map<string, number[]>([['wang', [50, 50]]]);
+  let rows = 5;
+  groups.forEach((group, i) => {
+    coords.set(group, hubs[i]);
+    const leaves = skills.filter((x) => x.group === group && x.id !== group);
+    const right = i === 2;
+    rows = Math.max(rows, leaves.length * (right ? 1 : 2));
+    leaves.forEach((x, j) => {
+      const fraction = leaves.length === 1 ? 0 : j / (leaves.length - 1) - 0.5;
+      const dx = 8.3 + Math.abs(fraction) * 5;
+      coords.set(x.id, [
+        right ? 100 - dx : dx,
+        hubs[i][1] + fraction * (right ? 73 : 28),
+      ]);
+    });
+  });
+  return { coords, rows };
+}
+function subscribe(notify: () => void) {
+  window.addEventListener('hashchange', notify);
+  return () => window.removeEventListener('hashchange', notify);
+}
+const defaultId = () => 'fae';
+const currentId = () => window.location.hash.slice(1) || defaultId();
 
 export default function SkillGraph() {
-  const t = useT();
-  const g = t.graph;
-  const skills = g.skills.map((s) => ({
-    ...s,
-    ...byPos.get(s.id)!,
-  }));
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const highlighted = hovered ?? selected;
-  const related = new Set(
-    highlighted
-      ? [
-          highlighted,
-          ...edges.filter((edge) => edge.includes(highlighted)).flat(),
-        ]
-      : [],
+  const { graph: g, home: h } = useT();
+  const { home, resume } = usePaths();
+  const selected = useSyncExternalStore(subscribe, currentId, defaultId);
+  const [hover, setHover] = useState('');
+  const active =
+    g.skills.find((s) => s.id === selected) ??
+    g.skills.find((s) => s.id === 'fae')!;
+  const group = Math.max(groups.indexOf(active.group), 0);
+  const { coords, rows } = placeNodes(g.skills);
+  const edges = g.skills.flatMap((s) => s.links.map((to) => [s.id, to]));
+  const related = (id: string) =>
+    g.skills.filter(
+      (s) =>
+        s.links.includes(id) ||
+        (s.id !== id &&
+          g.skills.find((n) => n.id === id)?.links.includes(s.id)),
+    );
+  const emphasize = hover || active.id;
+  const near = new Set(related(emphasize).map((s) => s.id));
+  const job = h.experience.jobs.find((j) => j.id === active.jobId);
+  const title = (s: Skill) => (s.id === 'wang' ? h.name : s.label);
+  const select = (id: string) => {
+    setHover('');
+    window.location.hash = id;
+  };
+  const leaves = g.skills.filter(
+    (s) => s.group === groups[group] && s.id !== s.group,
   );
-  const detail = selected ? skills.find((s) => s.id === selected) : null;
-
   return (
-    <section className="skill-panel panel" aria-label={g.panelAria}>
-      <div className="panel-meta">
-        <span className="mono">KNOWLEDGE GRAPH</span>
-        <Network size={17} strokeWidth={1.3} aria-hidden="true" />
-      </div>
-      <div className="graph-heading">
-        <h2>
-          {g.heading[0]}
-          <span>.</span>
-        </h2>
-        <p>{g.sub}</p>
-      </div>
-      <div className="skill-network" onMouseLeave={() => setHovered(null)}>
-        <svg
-          className="skill-edges"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+    <div className="atlas" data-branch={groups[group]}>
+      <Navigation skills selected={active.id} />
+      <main id="map">
+        <div className="atlas-heading">
+          <div>
+            <span className="mono">KNOWLEDGE GRAPH</span>
+            <h1>{g.heading}</h1>
+          </div>
+          <div className="atlas-tools">
+            <a href={resume}>
+              <FileText size={16} />
+              {h.secondaryAction}
+            </a>
+            <button
+              type="button"
+              aria-label={g.resetAria}
+              title={g.resetAria}
+              onClick={() => select('fae')}
+            >
+              <RotateCcw size={17} />
+            </button>
+          </div>
+        </div>
+        <fieldset
+          className="star-map"
+          aria-label={g.panelAria}
+          style={{ '--rows': rows } as CSSProperties}
         >
-          {edges.map(([a, b]) => {
-            const from = byPos.get(a)!;
-            const to = byPos.get(b)!;
-            const lit = highlighted === a || highlighted === b;
+          <Sky group={group} />
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="star-edges"
+          >
+            {edges.map(([from, to]) => {
+              const a = coords.get(from),
+                b = coords.get(to);
+              if (!a || !b) return null;
+              const hub =
+                from === 'wang' ||
+                to === 'wang' ||
+                (groups.includes(from) && groups.includes(to));
+              const activeEdge = from === emphasize || to === emphasize;
+              const betweenLeaves =
+                !groups.includes(from) && !groups.includes(to) && !hub;
+              const bend = betweenLeaves ? (a[0] > 50 ? 10 : -10) : 0;
+              return (
+                <path
+                  key={from + '-' + to}
+                  className={`${hub ? 'hub-edge' : 'leaf-edge'}${activeEdge ? ' lit' : ''}`}
+                  d={`M ${a[0]} ${a[1]} Q ${(a[0] + b[0]) / 2 + bend} ${(a[1] + b[1]) / 2 - 2} ${b[0]} ${b[1]}`}
+                  vectorEffect="non-scaling-stroke"
+                />
+              );
+            })}
+          </svg>
+          {g.skills.map((s) => {
+            const point = coords.get(s.id);
+            if (!point) return null;
+            const core = s.id === 'wang',
+              idx = groups.indexOf(s.id),
+              hub = idx >= 0;
+            const Icon = icons[idx];
             return (
-              <line
-                key={`${a}-${b}`}
-                x1={from.x}
-                y1={from.y}
-                x2={to.x}
-                y2={to.y}
-                className={highlighted ? (lit ? 'edge-lit' : 'edge-dim') : ''}
-              />
+              <button
+                type="button"
+                key={s.id}
+                className={`star-node ${core ? 'star-core' : hub ? 'star-hub' : 'star-leaf'}${near.has(s.id) ? ' near' : ''}`}
+                data-node={s.id}
+                aria-pressed={active.id === s.id}
+                aria-controls="node-info"
+                style={{ left: point[0] + '%', top: point[1] + '%' }}
+                onClick={() => select(s.id)}
+                onMouseEnter={() => setHover(s.id)}
+                onMouseLeave={() => setHover('')}
+                onFocus={() => setHover(s.id)}
+                onBlur={() => setHover('')}
+              >
+                {core ? (
+                  <>
+                    {h.name}
+                    <small>{h.rolePrefix}</small>
+                  </>
+                ) : hub ? (
+                  <>
+                    <i>
+                      <Icon size={18} />
+                    </i>
+                    {g.legend[idx]}
+                  </>
+                ) : (
+                  <>
+                    <i />
+                    {s.short || s.label}
+                  </>
+                )}
+              </button>
             );
           })}
-        </svg>
-        {skills.map((skill) => (
-          <button
-            key={skill.id}
-            type="button"
-            className={`skill-node group-${skill.group} ${highlighted && !related.has(skill.id) ? 'node-dim' : ''} ${selected === skill.id ? 'node-selected' : ''}`}
-            style={{ left: `${skill.x}%`, top: `${skill.y}%` }}
-            aria-pressed={selected === skill.id}
-            aria-controls="skill-description"
-            onMouseEnter={() => setHovered(skill.id)}
-            onFocus={() => setHovered(skill.id)}
-            onBlur={() => setHovered(null)}
-            onClick={() => setSelected(selected === skill.id ? null : skill.id)}
-          >
-            <span className="node-dot" aria-hidden="true" />
-            <span className="node-label">{skill.short ?? skill.label}</span>
-          </button>
-        ))}
-      </div>
-      <div className="graph-legend" aria-label={g.legendAria}>
-        <span className="legend-hardware">{g.legend[0]}</span>
-        <span className="legend-auto">{g.legend[1]}</span>
-        <span className="legend-software">{g.legend[2]}</span>
-      </div>
-      <div className="graph-detail" id="skill-description" aria-live="polite">
-        <div>
-          <strong>{detail?.label ?? g.placeholderTitle}</strong>
-          <p>{detail?.description ?? g.placeholderText}</p>
+        </fieldset>
+        <div className="atlas-detail" id="node-info">
+          <fieldset className="atlas-list" aria-label={g.legendAria}>
+            {leaves.map((s) => (
+              <button
+                type="button"
+                key={s.id}
+                onClick={() => select(s.id)}
+                aria-pressed={s.id === active.id}
+              >
+                {s.label}
+              </button>
+            ))}
+          </fieldset>
+          <div className="node-main">
+            <div aria-live="polite">
+              <h2>{title(active)}</h2>
+              <p>{active.description}</p>
+            </div>
+            {job ? (
+              <a href={home + '#job-' + job.id}>
+                {h.relatedJob} <ArrowUpRight size={16} />
+                <span>{job.company}</span>
+              </a>
+            ) : (
+              <a href={home + '#about'}>
+                {h.about.title}
+                <ArrowUpRight size={16} />
+              </a>
+            )}
+          </div>
+          <div className="connections">
+            <span>{g.related}</span>
+            {related(active.id).map((s) => (
+              <button type="button" key={s.id} onClick={() => select(s.id)}>
+                {title(s)}
+              </button>
+            ))}
+          </div>
         </div>
-        <Button
-          variant="ghost"
-          className="graph-reset"
-          aria-label={g.resetAria}
-          onClick={() => {
-            setSelected(null);
-            setHovered(null);
-          }}
-          disabled={!selected}
-        >
-          <RotateCcw size={15} />
-        </Button>
-      </div>
-    </section>
+      </main>
+    </div>
   );
 }

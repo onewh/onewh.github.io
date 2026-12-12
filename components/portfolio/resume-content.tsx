@@ -6,6 +6,7 @@ export default function ResumeContent() {
   const t = useT();
   const { lang, altPath } = useLang();
   const r = t.resume;
+  const h = t.home;
   return (
     <main className="resume-page">
       <div className="resume-tools">
@@ -20,8 +21,10 @@ export default function ResumeContent() {
       <article className="resume-sheet">
         <header>
           <h1>{t.home.name}</h1>
-          <p className="resume-role">{r.role}</p>
-          <a href="mailto:408163114@qq.com">408163114@qq.com</a>
+          <p className="resume-role">
+            {h.rolePrefix} / {h.role}
+          </p>
+          <a href={`mailto:${h.email}`}>{h.email}</a>
           <p className="resume-meta">{r.meta}</p>
         </header>
         <section>
@@ -30,8 +33,8 @@ export default function ResumeContent() {
         </section>
         <section>
           <h2>{r.work}</h2>
-          {r.jobs.map((job) => (
-            <div className="resume-job" key={job.company}>
+          {h.experience.jobs.map((job) => (
+            <div className="resume-job" key={job.id}>
               <h3>
                 {job.company} <span>{job.period}</span>
               </h3>
@@ -50,9 +53,9 @@ export default function ResumeContent() {
         <section>
           <h2>{r.education}</h2>
           <h3>
-            {r.school} <span>2009.08 — 2013.07</span>
+            {h.about.school} <span>{h.about.period}</span>
           </h3>
-          <p>{r.major}</p>
+          <p>{h.about.major}</p>
         </section>
         <section>
           <h2>{r.skills}</h2>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
+import zh from '@/data/zh.json';
+import en from '@/data/en.json';
 import './globals.css';
 
 const description =
@@ -53,25 +55,25 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b0f13',
+  themeColor: '#050c14',
   colorScheme: 'dark',
 };
 
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: '王浩',
-  alternateName: 'Wang Hao',
+  name: zh.home.name,
+  alternateName: en.home.name,
   url: SITE_URL,
-  email: 'mailto:408163114@qq.com',
+  email: `mailto:${zh.home.email}`,
   jobTitle: 'Field Application Engineer',
   worksFor: {
     '@type': 'Organization',
-    name: '株洲宏达电子有限公司',
+    name: zh.home.experience.jobs[0].company,
   },
   alumniOf: {
     '@type': 'CollegeOrUniversity',
-    name: '西安电子科技大学',
+    name: zh.home.about.school,
   },
   address: {
     '@type': 'PostalAddress',
@@ -98,7 +100,9 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replaceAll('<', '\\u003c'),
+          }}
         />
         {children}
       </body>

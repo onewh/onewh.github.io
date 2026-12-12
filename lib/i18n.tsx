@@ -6,6 +6,9 @@ import enData from '@/data/en.json';
 export type Lang = 'zh' | 'en';
 
 export interface ProjectItem {
+  id: string;
+  jobId: string;
+  mark: string;
   title: string;
   tag: string;
   description: string;
@@ -15,6 +18,8 @@ export interface ProjectItem {
 }
 
 export interface CaseItem {
+  id: string;
+  jobId: string;
   title: string;
   tag: string;
   summary: string;
@@ -25,11 +30,13 @@ export interface CaseItem {
 }
 
 export interface CareerJob {
+  id: string;
+  bullets: string[];
   company: string;
   role: string;
   period: string;
   text: string;
-  tags?: string[];
+  tags: string[];
 }
 
 export interface Dict {
@@ -41,23 +48,27 @@ export interface Dict {
     skipLink: string;
     brandAria: string;
     navAria: string;
-    railAria: string;
-    railCaption: string;
-    sections: { id: string; label: string }[];
-    topLinks: string[];
+    nav: Record<
+      'home' | 'experience' | 'projects' | 'skills' | 'about',
+      string
+    >;
+    email: string;
+    nameLatin: string;
+    location: string;
+    rolePrefix: string;
+    viewSkills: string;
+    relatedJob: string;
+    relatedSkills: string;
+    relatedProject: string;
+    resumeLabel: string;
     contactTop: string;
     availability: string;
     name: string;
     role: string;
-    subtitle: string[];
-    description: string[];
-    primaryAction: string;
     secondaryAction: string;
-    focusLabel: string;
-    focus: string[];
     expertise: {
       title: string;
-      cards: { name: string; text: string }[];
+      cards: { skillId: string; name: string; text: string }[];
     };
     experience: {
       title: string;
@@ -82,6 +93,7 @@ export interface Dict {
       heading: string[];
       p1: string;
       p2: string;
+      period: string;
       school: string;
       major: string;
     };
@@ -102,14 +114,18 @@ export interface Dict {
   };
   graph: {
     panelAria: string;
-    heading: string[];
-    sub: string;
+    heading: string;
     legendAria: string;
     legend: string[];
-    placeholderTitle: string;
-    placeholderText: string;
+    related: string;
+    directions: string;
+    all: string;
+    showAll: string;
     resetAria: string;
     skills: {
+      group: string;
+      links: string[];
+      jobId: string;
       id: string;
       label: string;
       short?: string;
@@ -119,21 +135,11 @@ export interface Dict {
   resume: {
     back: string;
     print: string;
-    role: string;
     meta: string;
     profile: string;
     summary: string;
     work: string;
-    jobs: {
-      company: string;
-      period: string;
-      role: string;
-      text?: string;
-      bullets: string[];
-    }[];
     education: string;
-    school: string;
-    major: string;
     skills: string;
     skillGroups: { name: string; text: string }[];
     areas: string;
@@ -149,6 +155,7 @@ export const dict: Record<Lang, Dict> = {
 interface LangContextValue {
   lang: Lang;
   altPath: string;
+  content: Dict;
 }
 
 const LangContext = createContext<LangContextValue | null>(null);
@@ -157,17 +164,21 @@ export function LanguageProvider({
   initialLang,
   altPath,
   children,
+  content,
 }: {
   initialLang: Lang;
   altPath: string;
   children: ReactNode;
+  content?: Dict;
 }) {
   const lang = initialLang;
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   }, [lang]);
   return (
-    <LangContext.Provider value={{ lang, altPath }}>
+    <LangContext.Provider
+      value={{ lang, altPath, content: content ?? dict[lang] }}
+    >
       {children}
     </LangContext.Provider>
   );
@@ -180,6 +191,5 @@ export function useLang() {
 }
 
 export function useT(): Dict {
-  const { lang } = useLang();
-  return dict[lang];
+  return useLang().content;
 }

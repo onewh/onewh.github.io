@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://onewh.github.io';
 export const SITE_NAME = '王浩 · FAE';
 
-export type PageKey = 'home' | 'resume';
+export type PageKey = 'home' | 'resume' | 'skills';
 
 const routes: Record<PageKey, Record<'zh' | 'en', string>> = {
   home: { zh: '/', en: '/en' },
+  skills: { zh: '/skills', en: '/en/skills' },
   resume: { zh: '/resume', en: '/en/resume' },
 };
 
