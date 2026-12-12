@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  useRef,
-  useState,
-  useEffect,
-  useSyncExternalStore,
-  type CSSProperties,
-} from 'react';
+import { useRef, useState, useEffect, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
   RotateCcw,
@@ -16,9 +10,9 @@ import {
   FileText,
 } from 'lucide-react';
 import { useT, type Dict } from '@/lib/i18n';
-import { Navigation, usePaths } from './navigation';
+import { openInline, selectSkill } from './route';
+import { Title } from './title';
 import { drawSky } from './sky';
-import './skill-graph.css';
 
 type Skill = Dict['graph']['skills'][number];
 const groups = ['fae', 'auto', 'software'];
@@ -77,17 +71,8 @@ function placeNodes(skills: Skill[]) {
   });
   return { coords, rows };
 }
-function subscribe(notify: () => void) {
-  window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
-}
-const defaultId = () => 'fae';
-const currentId = () => window.location.hash.slice(1) || defaultId();
-
-export default function SkillGraph() {
+export function Skills({ selected }: { selected: string }) {
   const { graph: g, home: h } = useT();
-  const { home, resume } = usePaths();
-  const selected = useSyncExternalStore(subscribe, currentId, defaultId);
   const [hover, setHover] = useState('');
   const active =
     g.skills.find((s) => s.id === selected) ??
@@ -108,22 +93,28 @@ export default function SkillGraph() {
   const title = (s: Skill) => (s.id === 'wang' ? h.name : s.label);
   const select = (id: string) => {
     setHover('');
-    window.location.hash = id;
+    selectSkill(id);
   };
   const leaves = g.skills.filter(
     (s) => s.group === groups[group] && s.id !== s.group,
   );
   return (
-    <div className="atlas" data-branch={groups[group]}>
-      <Navigation skills selected={active.id} />
-      <main id="map">
+    <section id="skills" className="atlas" data-branch={groups[group]}>
+      <div id="map">
+        {g.skills.map((s) => (
+          <span
+            className="anchor"
+            aria-hidden="true"
+            key={s.id}
+            id={'skill-' + s.id}
+          />
+        ))}
         <div className="atlas-heading">
-          <div>
-            <span className="mono">KNOWLEDGE GRAPH</span>
-            <h1>{g.heading}</h1>
-          </div>
+          <Title label={g.heading} index="03">
+            Skills
+          </Title>
           <div className="atlas-tools">
-            <a href={resume}>
+            <a href="#resume" onClick={openInline}>
               <FileText size={16} />
               {h.secondaryAction}
             </a>
@@ -234,12 +225,12 @@ export default function SkillGraph() {
               <p>{active.description}</p>
             </div>
             {job ? (
-              <a href={home + '#job-' + job.id}>
+              <a onClick={openInline} href={'#job-' + job.id}>
                 {h.relatedJob} <ArrowUpRight size={16} />
                 <span>{job.company}</span>
               </a>
             ) : (
-              <a href={home + '#about'}>
+              <a href={'#about'}>
                 {h.about.title}
                 <ArrowUpRight size={16} />
               </a>
@@ -254,7 +245,7 @@ export default function SkillGraph() {
             ))}
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </section>
   );
 }

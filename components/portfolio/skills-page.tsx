@@ -1,13 +1,5 @@
-'use client';
-import { LanguageProvider, type Lang } from '@/lib/i18n';
-import SkillGraph from './skill-graph';
+import { type Lang } from '@/lib/i18n';
+import HomePage from './home-page';
 export default function SkillsPage({ initialLang }: { initialLang: Lang }) {
-  return (
-    <LanguageProvider
-      initialLang={initialLang}
-      altPath={initialLang === 'zh' ? '/en/skills' : '/skills'}
-    >
-      <SkillGraph />
-    </LanguageProvider>
-  );
+  return <HomePage initialLang={initialLang} initialSection="skills" />;
 }

@@ -1,6 +1,8 @@
 # 王浩 · FAE 个人网站
 
-[中文首页](https://onewh.github.io/) · [技能星图](https://onewh.github.io/skills) · [简历](https://onewh.github.io/resume) · [English](https://onewh.github.io/en)
+[中文首页](https://onewh.github.io/) · [技能星图](https://onewh.github.io/#skills) · [简历](https://onewh.github.io/#resume) · [English](https://onewh.github.io/en)
+
+主页、工作经历、项目、技能星图和关于通过页内导航切换。首页三个星点与技能星图同步，选择项目或简历会在当前页打开详情。按 Esc 关闭，按 / 或 ⌘K、Ctrl+K 搜索。旧版技能、简历链接仍可用。
 
 ## 更新内容
 
@@ -15,7 +17,7 @@
 ### 常见修改
 
 - **换工作**　新增经历并填写公司、职位、任职时间和职责，第一条显示为当前工作。首页、经历和简历共用这条记录。标签及简历补充要点可按行填写。
-- **补技能**　在技能星图中点新增，选择方向、经历和关联节点。节点按分区自动排布，可为长名称设置图上简称。手机版按方向展示技能。每个节点可用独立链接分享，例如 [Flutter](https://onewh.github.io/skills#flutter)。
+- **补技能**　在技能星图中点新增，选择方向、经历和关联节点。节点按分区自动排布，可为长名称设置图上简称。手机版按方向展示技能。每个节点可用独立链接分享，例如 [Flutter](https://onewh.github.io/#skill-flutter)。
 - **写案例**　选择技术案例，填写标题与概述，再按应用背景、问题、行动和验证结果填写。请省略客户名称、内部资料和未经确认的数据。没有案例时网站不显示该分组。
 - **导出简历**　打开[中文](https://onewh.github.io/resume)或[英文简历](https://onewh.github.io/en/resume)，选择打印并保存为 PDF。纸张选择 A4，关闭浏览器页眉与页脚。
 
@@ -38,8 +40,8 @@ npx tsc --noEmit
 npm run build -- --prerender-all
 ```
 
-- `app/` 提供中文 `/`、`/skills`、`/resume` 和带 `/en` 前缀的对应英文页面。普通链接在静态托管上直接打开目标页。
-- `components/portfolio/` 包含首页、星图和简历。首页 WebP 图来自 `assets/chip-blueprint.png`，仅为概念插图。`sky.ts` 绘制星空，`skill-graph.tsx` 根据分组及连线计算坐标。
+- `app/` 提供中文 `/`、`/skills`、`/resume` 和带 `/en` 前缀的对应英文页面。旧地址在浏览器中定位到对应分栏或简历弹窗。
+- `components/portfolio/` 包含首页、星图和简历。`nebula.ts` 绘制首页星云，`sky.ts` 绘制技能星图背景，`skill-graph.tsx` 根据分组及连线计算坐标。`route.ts` 管理语言、锚点和弹窗历史。Inter 字体及其 SIL OFL 许可存放在 `app/fonts/`。
 - `lib/i18n.tsx` 定义字典结构。`home.experience.jobs` 关联 `graph.skills`、`home.projects.items` 和 `home.cases.items`。双语的记录编号、顺序、分组和关联须一致。要点使用 `bullets`，技能关联使用 `links`。
 - `editor/` 提供本地双栏编辑和实时预览。`scripts/editor.mjs` 仅在本机提供服务。`scripts/content.mjs` 负责校验、内容指纹和保存。`scripts/publish.mjs` 限定目标仓库、分支和提交文件。
 - `lib/seo.ts` 提供 canonical、hreflang 和社交卡片。`app/layout.tsx` 提供 Person 结构化数据。`public/` 保存图标、分享图、404 页和站点地图。新增页面时同步更新路由和站点地图。

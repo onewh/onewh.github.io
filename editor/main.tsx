@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { Lang } from '@/lib/i18n';
 import '@/app/globals.css';
-import '@/app/resume/resume.css';
+
 import './editor.css';
 import { Preview, PreviewApp } from './preview';
 import { Fields } from './fields';
@@ -40,7 +40,7 @@ import {
   type Page,
 } from './model';
 
-const pages = { home: '首页', skills: '技能页', resume: '简历' };
+const pages = { home: '首页', skills: '技能星图', resume: '简历' };
 function Editor({ server }: { server: Saved }) {
   const draft = useDraft(server);
   const { doc, edit } = draft;

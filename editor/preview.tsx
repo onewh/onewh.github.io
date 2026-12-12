@@ -2,7 +2,6 @@ import { useEffect, useState, useRef } from 'react';
 import { LanguageProvider, type Dict, type Lang } from '@/lib/i18n';
 import HomeContent from '@/components/portfolio/home-content';
 import ResumeContent from '@/components/portfolio/resume-content';
-import SkillGraph from '@/components/portfolio/skill-graph';
 import type { Page } from './model';
 
 type Scene = { page: Page; lang: Lang; content: Dict; anchor: string };
@@ -48,42 +47,34 @@ export function Preview({
 
 export function PreviewApp() {
   const [data, setData] = useState<Scene>();
-  const [local, setLocal] = useState<{ page: Page; anchor: string }>();
-  const page = local?.page ?? data?.page;
-  const anchor = local?.anchor ?? data?.anchor;
+  const page = data?.page;
+  const anchor =
+    page === 'skills' ? 'skill-' + (data?.anchor || 'fae') : data?.anchor;
   useEffect(() => {
     const receive = (e: MessageEvent<{ scene?: Scene }>) => {
       if (e.origin !== location.origin || e.source !== parent || !e.data?.scene)
         return;
       setData(e.data.scene);
-      setLocal(undefined);
     };
     function click(e: MouseEvent) {
-      const a = e.target instanceof Element ? e.target.closest('a') : null;
-      if (!a) return;
-      e.preventDefault();
-      if (a.classList.contains('lang-toggle')) {
+      if (!(e.target instanceof Element)) return;
+      const toggle = e.target.closest('.lang,.lang-toggle,footer button');
+      if (toggle) {
+        e.preventDefault();
+        e.stopPropagation();
         parent.postMessage('language', location.origin);
-        return;
+      } else if (
+        e.target.closest('a[href^="mailto:"],.resume-tools > a:first-child')
+      ) {
+        e.preventDefault();
       }
-      const href = a.getAttribute('href') ?? '';
-      if (!href.startsWith('/') && !href.startsWith('#')) return;
-      const [pathname, id = ''] = href.split('#');
-      setLocal({
-        page: pathname.endsWith('/resume')
-          ? 'resume'
-          : pathname.endsWith('/skills')
-            ? 'skills'
-            : 'home',
-        anchor: id,
-      });
     }
     window.addEventListener('message', receive);
-    document.addEventListener('click', click);
+    document.addEventListener('click', click, true);
     parent.postMessage('ready', location.origin);
     return () => {
       window.removeEventListener('message', receive);
-      document.removeEventListener('click', click);
+      document.removeEventListener('click', click, true);
     };
   }, []);
   useEffect(() => {
@@ -92,14 +83,13 @@ export function PreviewApp() {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     const frame = requestAnimationFrame(() => {
       const target = anchor && document.getElementById(anchor);
-      if (target) {
-        const offset =
-          (document.querySelector('.topbar')?.clientHeight ?? 0) + 14;
-        window.scrollTo({
-          top: target.getBoundingClientRect().top + window.scrollY - offset,
-          behavior: 'instant',
-        });
-      } else window.scrollTo({ top: 0, behavior: 'instant' });
+      const offset = (document.querySelector('.mast')?.clientHeight ?? 0) + 16;
+      window.scrollTo({
+        top: target
+          ? target.getBoundingClientRect().top + window.scrollY - offset
+          : 0,
+        behavior: 'instant',
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [page, anchor]);
@@ -110,13 +100,7 @@ export function PreviewApp() {
       altPath="#"
       content={data.content}
     >
-      {page === 'skills' ? (
-        <SkillGraph />
-      ) : page === 'resume' ? (
-        <ResumeContent />
-      ) : (
-        <HomeContent />
-      )}
+      {page === 'resume' ? <ResumeContent /> : <HomeContent />}
     </LanguageProvider>
   );
 }

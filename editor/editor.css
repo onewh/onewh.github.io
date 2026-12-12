@@ -1,4 +1,22 @@
 .studio {
+  & :is(textarea, select, input, iframe, fieldset) {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  & :is(button, input, textarea, select):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  & :is(button, input, textarea, select) {
+    color: inherit;
+  }
+  & iframe {
+    display: block;
+  }
+  & button:disabled {
+    cursor: default;
+  }
   --ink: #101b32;
   --hint: #4c5e78;
   --blue: #174cdd;

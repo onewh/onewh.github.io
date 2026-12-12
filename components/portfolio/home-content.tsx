@@ -1,141 +1,156 @@
 'use client';
-import { useState } from 'react';
-import {
-  ArrowUpRight,
-  Mail,
-  GraduationCap,
-  MoveUpRight,
-  Copy,
-  Check,
-  Orbit,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
+import { Copy, Check } from 'lucide-react';
 import { useT } from '@/lib/i18n';
-import { Navigation, usePaths } from './navigation';
-import { Hero } from './hero';
-import { Experience } from './experience';
+import ResumeContent from '@/components/portfolio/resume-content';
+
+import { Logo } from './mark';
+import { Cover } from './hero';
+import { Title } from './title';
+import { Navigation, Sheet } from './navigation';
+import {
+  openInline,
+  changeLanguage,
+  closePanel,
+  subscribe,
+  useLocation,
+  resolveEntry,
+} from './route';
 import { Projects } from './projects';
-function SectionTitle({
-  num,
-  title,
-  en,
-}: {
-  num: string;
-  title: string;
-  en: string;
-}) {
-  return (
-    <div className="section-heading">
-      <div>
-        <span className="section-number">{num}</span>
-        <h2>{title}</h2>
-      </div>
-      <span className="mono">{en}</span>
-    </div>
-  );
-}
+import { Skills } from './skill-graph';
+import { Experience } from './experience';
 
-export default function HomeContent() {
-  const t = useT();
-
-  const { home: h } = t;
-  const paths = usePaths();
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
-  async function copyEmail() {
+function About() {
+  const { home: h } = useT();
+  const a = h.about;
+  const { en } = useLocation();
+  const [copied, set] = useState('');
+  async function copy() {
     try {
       await navigator.clipboard.writeText(h.email);
-      setCopied(true);
-      setCopyError(false);
+      set('ok');
     } catch {
-      setCopied(false);
-      setCopyError(true);
+      set('error');
     }
+    setTimeout(() => set(''), 3000);
   }
-
   return (
-    <div className="site">
-      <Navigation />
-      <main className="workspace">
-        <Hero />
-        <section id="experience" data-section className="section-block">
-          <SectionTitle num="01" title={h.experience.title} en="EXPERIENCE" />
-          <Experience />
-        </section>
-        <section id="projects" data-section className="section-block">
-          <SectionTitle num="02" title={h.projects.title} en="SELECTED WORK" />
-          <Projects />
-        </section>
-        <a href={paths.skills} className="atlas-link">
-          <Orbit size={38} strokeWidth={1.25} />
-          <span>
-            {h.viewSkills}
-            <small className="mono">KNOWLEDGE GRAPH</small>
-          </span>
-          <ArrowUpRight />
-        </a>
-        <section id="about" data-section className="section-block">
-          <SectionTitle num="03" title={h.about.title} en="BEYOND THE ROLE" />
-          <div className="about-grid">
-            <div className="about-copy">
-              <h3>
-                {h.about.heading[0]}
-                <br />
-                <span>{h.about.heading[1]}</span>
-              </h3>
-              <p>{h.about.p1}</p>
-              <p>{h.about.p2}</p>
-            </div>
-            <div className="education panel">
-              <GraduationCap size={29} strokeWidth={1.2} />
-              <span className="mono">EDUCATION</span>
-              <h3>{h.about.school}</h3>
-              <p>{h.about.major}</p>
-              <span className="mono education-date">{h.about.period}</span>
-            </div>
-          </div>
-        </section>
-        <section id="contact" className="contact-section panel">
+    <>
+      <section id="about" className="block about">
+        <Title label={a.title} index="04">
+          About
+        </Title>
+        <div className="bio">
           <div>
-            <span className="mono">LET’S CONNECT</span>
-            <h2>
-              {h.contactSection.heading[0]}
+            <h3>
+              {a.heading[0]}
               <br />
-              {h.contactSection.heading[1]}
-              <span>{h.contactSection.period}</span>
-            </h2>
-            <p>{h.contactSection.text}</p>
+              {a.heading.slice(1).join(' ')}
+            </h3>
+            <p>{a.p1}</p>
+            <p>{a.p2}</p>
           </div>
-          <div className="contact-details">
-            <a className="email-link" href={`mailto:${h.email}`}>
-              {h.email} <MoveUpRight size={23} />
-            </a>
-            <div className="contact-buttons">
-              <a href={`mailto:${h.email}`}>
-                <Mail size={16} /> {h.contactSection.send}
-              </a>
-              <Button variant="ghost" onClick={copyEmail}>
-                {copied ? <Check size={16} /> : <Copy size={16} />}{' '}
-                {copied ? h.contactSection.copied : h.contactSection.copy}
-              </Button>
-            </div>
-            <output className="copy-status" aria-live="polite">
-              {copyError
+          <aside>
+            <h4>{a.school}</h4>
+            <p>
+              {a.major}
+              <br />
+              {a.period}
+            </p>
+            <h4>{h.location}</h4>
+            <p>{h.availability}</p>
+          </aside>
+        </div>
+      </section>
+      <section
+        className="block contact"
+        id="contact"
+        aria-label={h.contactSection.heading.join(' ')}
+      >
+        <div>
+          <Title label={h.contactTop} index="05">
+            Hello
+          </Title>
+          <p>{h.contactSection.text}</p>
+        </div>
+        <div className="mail-wrap">
+          <div className="email">
+            <a href={'mailto:' + h.email}>{h.email}</a>
+            <button
+              className="plain"
+              onClick={copy}
+              aria-label={h.contactSection.copy}
+            >
+              {copied === 'ok' ? <Check /> : <Copy />}
+            </button>
+          </div>
+          <output>
+            {copied === 'ok'
+              ? h.contactSection.copySuccess
+              : copied === 'error'
                 ? h.contactSection.copyError
-                : copied
-                  ? h.contactSection.copySuccess
-                  : ''}
-            </output>
-          </div>
-        </section>
-        <footer className="footer">
-          <span className="mono" suppressHydrationWarning>
-            © {new Date().getFullYear()} {h.nameLatin.toUpperCase()}
-          </span>
-          <span>{h.footer.tagline}</span>
-          <a href="#home">{h.footer.backTop}</a>
-        </footer>
+                : ''}
+          </output>
+        </div>
+      </section>
+      <footer className="frame" aria-label={h.footer.tagline}>
+        <a href="#home" className="brand" aria-label={h.brandAria}>
+          <Logo />
+        </a>
+        <a href="#resume" onClick={openInline}>
+          {h.resumeLabel}
+        </a>
+        <button onClick={changeLanguage}>{en ? '中文' : 'English'}</button>
+        <a href="#home">{h.footer.backTop}</a>
+      </footer>
+    </>
+  );
+}
+export default function HomeContent({
+  initialSection = '',
+}: {
+  initialSection?: string;
+}) {
+  const { hash } = useLocation(initialSection);
+  const { home: h } = useT();
+  const [selected, setSelected] = useState('fae');
+  useEffect(() => {
+    const readSelection = () => {
+      const id = location.hash.slice(1);
+      if (id.startsWith('skill-')) setSelected(id.slice(6));
+    };
+    readSelection();
+    return subscribe(readSelection);
+  }, []);
+  useEffect(() => {
+    resolveEntry();
+    const id = location.hash.slice(1);
+    if (!id || window.self !== window.top) return;
+    void document.fonts.ready.then(() =>
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }),
+    );
+  }, []);
+  useEffect(() => {
+    document.title =
+      hash === 'resume'
+        ? h.resumeLabel + ' · ' + h.name
+        : h.name + ' · ' + h.rolePrefix + ' / ' + h.role;
+  }, [h, hash]);
+  return (
+    <div id="portfolio">
+      <Navigation />
+      <main id="main">
+        <Cover selected={selected} choose={setSelected} />
+        <Experience />
+        <Projects />
+        <Skills selected={selected} />
+        <About />
       </main>
+      {hash === 'resume' && (
+        <Sheet title={h.resumeLabel} layout="document" close={closePanel}>
+          <ResumeContent onBack={closePanel} onLanguage={changeLanguage} />
+        </Sheet>
+      )}
     </div>
   );
 }

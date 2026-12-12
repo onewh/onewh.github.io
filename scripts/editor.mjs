@@ -37,6 +37,7 @@ const types = {
   css: 'text/css',
   js: 'text/javascript',
   webp: 'image/webp',
+  woff2: 'font/woff2',
   svg: 'image/svg+xml',
 };
 let writing = false;

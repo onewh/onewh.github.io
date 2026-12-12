@@ -2,7 +2,13 @@
 import { Button } from '@/components/ui/button';
 import { useLang, useT } from '@/lib/i18n';
 
-export default function ResumeContent() {
+export default function ResumeContent({
+  onBack,
+  onLanguage,
+}: {
+  onBack?: () => void;
+  onLanguage?: () => void;
+}) {
   const t = useT();
   const { lang, altPath } = useLang();
   const r = t.resume;
@@ -10,9 +16,33 @@ export default function ResumeContent() {
   return (
     <main className="resume-page">
       <div className="resume-tools">
-        <a href={lang === 'zh' ? '/' : '/en'}>{r.back}</a>
+        <a
+          onClick={
+            onBack
+              ? (e) => {
+                  e.preventDefault();
+                  onBack();
+                }
+              : undefined
+          }
+          href={lang === 'zh' ? '/' : '/en'}
+        >
+          {r.back}
+        </a>
         <div className="resume-tools-group">
-          <a className="lang-toggle" href={altPath} aria-label={t.toggleAria}>
+          <a
+            onClick={
+              onLanguage
+                ? (e) => {
+                    e.preventDefault();
+                    onLanguage();
+                  }
+                : undefined
+            }
+            className="lang-toggle"
+            href={altPath}
+            aria-label={t.toggleAria}
+          >
             {t.toggleLabel}
           </a>
           <Button onClick={() => window.print()}>{r.print}</Button>

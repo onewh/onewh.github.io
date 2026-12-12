@@ -55,9 +55,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#050c14',
+  themeColor: '#0b0a10',
   colorScheme: 'dark',
 };
+
+// Install before the framework router. Both languages and legacy entry points
+// share a document, even when the visible pathname changes. On static hosting
+// only the portfolio should handle those in-document history traversals.
+const portfolioHistory = `(() => {
+  const entry = location.pathname;
+  window.addEventListener('popstate', (event) => {
+    const path = location.pathname;
+    if (path === entry || (path !== '/' && path !== '/en')) return;
+    event.stopImmediatePropagation();
+    window.dispatchEvent(new Event('portfolio:navigate'));
+  }, true);
+})();`;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -98,6 +111,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="dark">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: portfolioHistory }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

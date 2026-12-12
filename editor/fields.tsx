@@ -134,7 +134,11 @@ export function Fields({
           {field('home.availability', '求职状态')}
           {field('home.location', '所在地')}
         </div>
-        <h3>芯片标注</h3>
+        <h3>首页星图</h3>
+        {d.graph.legend.map((_, i) =>
+          field('graph.legend.' + i, '方向 ' + (i + 1)),
+        )}
+        <h3>半导体支持标注</h3>
         <div className="ed-steps">
           {h.expertise.cards.map((c, i) => (
             <button
